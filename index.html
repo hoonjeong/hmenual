@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Holdem Master Manual</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2333;
+  --card-bg: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --gold: #d29922;
+  --purple: #bc8cff;
+  --spade: #e6edf3;
+  --heart: #f85149;
+  --diamond: #58a6ff;
+  --club: #3fb950;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+/* NAV */
+.top-bar {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px; height: 56px;
+}
+.top-bar .menu-btn {
+  background: none; border: none; color: var(--text);
+  font-size: 24px; cursor: pointer; padding: 4px 8px;
+  margin-right: 12px;
+}
+.top-bar h1 {
+  font-size: 16px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.top-bar h1 .suits { color: var(--red); margin-right: 6px; }
+/* SIDEBAR */
+.sidebar-overlay {
+  display: none; position: fixed; inset:0; z-index:200;
+  background: rgba(0,0,0,.6);
+}
+.sidebar-overlay.open { display: block; }
+.sidebar {
+  position: fixed; top:0; left:-300px; bottom:0; z-index:201;
+  width: 280px; background: var(--bg2);
+  border-right: 1px solid var(--border);
+  overflow-y: auto; transition: left .3s ease;
+  padding: 16px 0;
+}
+.sidebar-overlay.open .sidebar { left: 0; }
+.sidebar .logo {
+  padding: 8px 20px 20px;
+  font-size: 18px; font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.sidebar .logo .suits { color: var(--red); }
+.sidebar a {
+  display: block; padding: 10px 20px;
+  color: var(--text2); text-decoration: none;
+  font-size: 14px; border-left: 3px solid transparent;
+  transition: all .15s;
+}
+.sidebar a:hover, .sidebar a.active {
+  background: var(--bg3); color: var(--text);
+  border-left-color: var(--accent);
+}
+.sidebar a .num { color: var(--accent); margin-right: 6px; font-weight: 600; }
+.sidebar .divider {
+  height: 1px; background: var(--border);
+  margin: 8px 20px;
+}
+/* MAIN */
+main {
+  margin-top: 56px;
+  padding: 20px 16px 80px;
+  max-width: 800px;
+  margin-left: auto; margin-right: auto;
+}
+section { display: none; }
+section.active { display: block; }
+/* TYPOGRAPHY */
+h2 {
+  font-size: 22px; font-weight: 700;
+  margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
+}
+h3 {
+  font-size: 17px; font-weight: 600;
+  margin: 24px 0 12px; color: var(--text);
+}
+h4 {
+  font-size: 15px; font-weight: 600;
+  margin: 16px 0 8px; color: var(--gold);
+}
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 0 0 12px 20px; font-size: 15px; }
+li { margin-bottom: 6px; }
+strong { color: var(--text); }
+/* CARDS */
+.card-group { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; }
+.poker-card {
+  display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  width: 44px; height: 62px;
+  background: #fff; border-radius: 6px;
+  font-weight: 700; font-size: 14px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+.poker-card .rank { font-size: 16px; line-height: 1; }
+.poker-card .suit { font-size: 14px; line-height: 1; }
+.poker-card.spade { color: #1a1a2e; }
+.poker-card.heart { color: #e63946; }
+.poker-card.diamond { color: #2196f3; }
+.poker-card.club { color: #2d6a4f; }
+/* INFO BOXES */
+.info-box {
+  background: var(--bg3);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px; margin: 16px 0;
+  font-size: 14px;
+}
+.info-box.warn { border-left-color: var(--gold); }
+.info-box.danger { border-left-color: var(--red); }
+.info-box.success { border-left-color: var(--green); }
+.info-box .label {
+  font-weight: 700; font-size: 13px;
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 6px;
+}
+.info-box.warn .label { color: var(--gold); }
+.info-box.danger .label { color: var(--red); }
+.info-box.success .label { color: var(--green); }
+.info-box .label { color: var(--accent); }
+/* TABLES */
+.tbl-wrap { overflow-x: auto; margin: 12px 0 20px; border-radius: 8px; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; white-space: nowrap;
+}
+th {
+  background: var(--bg3); color: var(--accent);
+  padding: 10px 12px; text-align: left;
+  font-weight: 600; border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  background: var(--card-bg);
+}
+tr:last-child td { border-bottom: none; }
+/* SIMULATION */
+.sim-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 20px 0; overflow: hidden;
+}
+.sim-header {
+  background: linear-gradient(135deg, #1a3a2a, #0d2818);
+  padding: 14px 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sim-header h4 {
+  margin: 0; color: var(--green);
+  font-size: 15px; display: flex; align-items: center; gap: 8px;
+}
+.sim-header .arrow {
+  color: var(--text2); transition: transform .3s;
+  font-size: 18px;
+}
+.sim-header .arrow.open { transform: rotate(180deg); }
+.sim-body { padding: 16px; display: none; }
+.sim-body.open { display: block; }
+.sim-step {
+  border-left: 3px solid var(--green);
+  padding: 10px 0 10px 14px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.sim-step .step-label {
+  color: var(--green); font-weight: 700;
+  font-size: 12px; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.sim-result {
+  background: rgba(63,185,80,.1);
+  border: 1px solid rgba(63,185,80,.3);
+  border-radius: 8px;
+  padding: 12px; margin-top: 12px;
+  font-size: 14px; color: var(--green);
+}
+/* FORMULA */
+.formula {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px; margin: 12px 0;
+  font-family: 'Courier New', monospace;
+  font-size: 14px; color: var(--gold);
+  text-align: center;
+}
+/* QUIZ */
+.quiz-container {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px; margin: 16px 0;
+}
+.quiz-progress {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; font-size: 13px; color: var(--text2);
+}
+.quiz-progress-bar {
+  flex: 1; height: 6px; background: var(--bg3);
+  border-radius: 3px; overflow: hidden;
+}
+.quiz-progress-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 3px; transition: width .3s;
+}
+.quiz-q {
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 16px; line-height: 1.5;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px; cursor: pointer;
+  transition: all .2s; text-align: left;
+  color: var(--text);
+}
+.quiz-opt:hover { border-color: var(--accent); background: var(--bg); }
+.quiz-opt.correct {
+  border-color: var(--green) !important;
+  background: rgba(63,185,80,.1) !important;
+}
+.quiz-opt.wrong {
+  border-color: var(--red) !important;
+  background: rgba(248,81,73,.1) !important;
+}
+.quiz-opt.disabled { pointer-events: none; opacity: .8; }
+.quiz-explain {
+  margin-top: 14px; padding: 12px;
+  background: var(--bg3); border-radius: 8px;
+  font-size: 14px; display: none;
+}
+.quiz-explain.show { display: block; }
+.quiz-next {
+  margin-top: 16px; display: none;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 12px 24px; font-size: 15px;
+  font-weight: 600; cursor: pointer;
+  width: 100%;
+}
+.quiz-next.show { display: block; }
+.quiz-result {
+  text-align: center; padding: 30px 0;
+}
+.quiz-result .score {
+  font-size: 48px; font-weight: 800;
+  color: var(--accent); margin-bottom: 8px;
+}
+.quiz-result .grade {
+  font-size: 20px; font-weight: 600;
+  margin-bottom: 16px;
+}
+.quiz-result .restart-btn {
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 14px 28px; font-size: 16px;
+  font-weight: 600; cursor: pointer;
+  margin-top: 12px;
+}
+/* CALCULATOR */
+.calc-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px; margin: 16px 0;
+}
+.calc-box label {
+  display: block; font-size: 13px;
+  color: var(--text2); margin-bottom: 4px; margin-top: 12px;
+}
+.calc-box label:first-child { margin-top: 0; }
+.calc-box input {
+  width: 100%; padding: 10px 12px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text);
+  font-size: 15px; outline: none;
+}
+.calc-box input:focus { border-color: var(--accent); }
+.calc-btn {
+  margin-top: 16px; width: 100%;
+  padding: 12px; background: var(--green);
+  border: none; border-radius: 8px;
+  color: #fff; font-size: 15px;
+  font-weight: 600; cursor: pointer;
+}
+.calc-result {
+  margin-top: 12px; padding: 12px;
+  background: var(--bg3); border-radius: 8px;
+  font-size: 15px; text-align: center;
+  display: none;
+}
+.calc-result.show { display: block; }
+/* TABS */
+.tabs {
+  display: flex; gap: 0; margin-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  background: none; border: none;
+  padding: 10px 16px; color: var(--text2);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all .2s;
+}
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  display: flex; z-index: 100; height: 60px;
+}
+.bottom-nav a {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--text2); text-decoration: none;
+  font-size: 10px; gap: 4px; transition: color .2s;
+}
+.bottom-nav a.active { color: var(--accent); }
+.bottom-nav a .icon { font-size: 20px; }
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+/* Animation */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+section.active { animation: fadeIn .3s ease; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <button class="menu-btn" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+  <h1><span class="suits">&spades;&hearts;&diams;&clubs;</span> Holdem Master Manual</h1>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()">
+  <nav class="sidebar" onclick="event.stopPropagation()">
+    <div class="logo"><span class="suits">&spades;&hearts;</span> Holdem Master</div>
+    <a href="#" onclick="goTo('home')" class="active"><span class="num">HOME</span> Overview</a>
+    <div class="divider"></div>
+    <a href="#" onclick="goTo('p1')"><span class="num">01</span> 6단계 프레임워크</a>
+    <a href="#" onclick="goTo('p2')"><span class="num">02</span> 레인지 추적</a>
+    <a href="#" onclick="goTo('p3')"><span class="num">03</span> 콤보 계산</a>
+    <a href="#" onclick="goTo('p4')"><span class="num">04</span> 팟 오즈 & 임플라이드</a>
+    <a href="#" onclick="goTo('p5')"><span class="num">05</span> 베팅 사이즈</a>
+    <a href="#" onclick="goTo('p6')"><span class="num">06</span> 4벳 블러프</a>
+    <a href="#" onclick="goTo('p7')"><span class="num">07</span> 3벳 콜 & 올인</a>
+    <a href="#" onclick="goTo('p8')"><span class="num">08</span> MDF</a>
+    <a href="#" onclick="goTo('p9')"><span class="num">09</span> GTO vs 익스플로잇</a>
+    <a href="#" onclick="goTo('p10')"><span class="num">10</span> 폴라라이즈 vs 머지드</a>
+    <a href="#" onclick="goTo('p11')"><span class="num">11</span> 스퀴즈 플레이</a>
+    <a href="#" onclick="goTo('p12')"><span class="num">12</span> 동크벳 & 프로브벳</a>
+    <a href="#" onclick="goTo('p13')"><span class="num">13</span> 오버벳 전략</a>
+    <a href="#" onclick="goTo('p14')"><span class="num">14</span> 체크레이즈</a>
+    <a href="#" onclick="goTo('p15')"><span class="num">15</span> 멀티웨이 팟</a>
+    <a href="#" onclick="goTo('p16')"><span class="num">16</span> 패턴 익스플로잇</a>
+    <a href="#" onclick="goTo('p17')"><span class="num">17</span> 멘탈 게임</a>
+    <div class="divider"></div>
+    <a href="#" onclick="goTo('sims')"><span class="num">SIM</span> 종합 시뮬레이션</a>
+    <a href="#" onclick="goTo('cheat')"><span class="num">REF</span> 치트시트</a>
+    <a href="#" onclick="goTo('quiz')"><span class="num">TEST</span> 전략 테스트</a>
+    <a href="#" onclick="goTo('calc')"><span class="num">CALC</span> 계산기</a>
+  </nav>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <a href="#" onclick="goTo('home')" id="bnav-home" class="active">
+    <span class="icon">&#127183;</span> Home
+  </a>
+  <a href="#" onclick="goTo('cheat')" id="bnav-cheat">
+    <span class="icon">&#128203;</span> 치트시트
+  </a>
+  <a href="#" onclick="goTo('calc')" id="bnav-calc">
+    <span class="icon">&#129518;</span> 계산기
+  </a>
+  <a href="#" onclick="goTo('quiz')" id="bnav-quiz">
+    <span class="icon">&#9989;</span> 테스트
+  </a>
+</div>
+
+<main>
+
+<!-- HOME -->
+<section id="sec-home" class="active">
+  <h2>&spades; &hearts; &diams; &clubs; Holdem Master Manual</h2>
+  <p style="color:var(--text2);font-size:14px;margin-bottom:20px;">Tournament Edition &middot; 2026 &middot; 레인지 씽킹 &middot; GTO &middot; ICM &middot; 멘탈 게임</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
+    <div onclick="goTo('p1')" style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;">
+      <div style="font-size:24px;margin-bottom:6px;">&#127919;</div>
+      <div style="font-size:13px;font-weight:600;">기본 전략</div>
+      <div style="font-size:11px;color:var(--text2);">PART 1~5</div>
+    </div>
+    <div onclick="goTo('p6')" style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;">
+      <div style="font-size:24px;margin-bottom:6px;">&#9878;</div>
+      <div style="font-size:13px;font-weight:600;">고급 전략</div>
+      <div style="font-size:11px;color:var(--text2);">PART 6~10</div>
+    </div>
+    <div onclick="goTo('p11')" style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;">
+      <div style="font-size:24px;margin-bottom:6px;">&#128640;</div>
+      <div style="font-size:13px;font-weight:600;">전문 전략</div>
+      <div style="font-size:11px;color:var(--text2);">PART 11~17</div>
+    </div>
+    <div onclick="goTo('sims')" style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;">
+      <div style="font-size:24px;margin-bottom:6px;">&#128202;</div>
+      <div style="font-size:13px;font-weight:600;">종합 시뮬레이션</div>
+      <div style="font-size:11px;color:var(--text2);">실전 10개</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:24px;">
+    <div onclick="goTo('quiz')" style="flex:1;background:linear-gradient(135deg,#1a3a2a,#0d2818);border:1px solid var(--green);border-radius:10px;padding:16px;cursor:pointer;text-align:center;">
+      <div style="font-size:24px;margin-bottom:6px;">&#9989;</div>
+      <div style="font-size:14px;font-weight:600;color:var(--green);">전략 테스트</div>
+      <div style="font-size:12px;color:var(--text2);">30문항 퀴즈</div>
+    </div>
+    <div onclick="goTo('calc')" style="flex:1;background:linear-gradient(135deg,#1a2a3a,#0d1828);border:1px solid var(--accent);border-radius:10px;padding:16px;cursor:pointer;text-align:center;">
+      <div style="font-size:24px;margin-bottom:6px;">&#129518;</div>
+      <div style="font-size:14px;font-weight:600;color:var(--accent);">계산기</div>
+      <div style="font-size:12px;color:var(--text2);">팟오즈 / EV</div>
+    </div>
+  </div>
+
+  <h3>6단계 의사결정 프로세스</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">1</span>
+      <span style="font-size:14px;">게임 상황 파악 (포지션/SPR/ICM)</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">2</span>
+      <span style="font-size:14px;">상대방 레인지 추적</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">3</span>
+      <span style="font-size:14px;">내 액션 결정 (프리플랍)</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">4</span>
+      <span style="font-size:14px;">보드 분석 (플랍~리버)</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">5</span>
+      <span style="font-size:14px;">콜 판단 (팟오즈 vs 에쿼티)</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--card-bg);padding:12px;border-radius:8px;border-left:3px solid var(--accent);">
+      <span style="color:var(--accent);font-weight:700;min-width:28px;">6</span>
+      <span style="font-size:14px;">베팅/레이즈 결정</span>
+    </div>
+  </div>
+</section>
+
+<!-- PART 1 -->
+<section id="sec-p1">
+  <h2>PART 1. 홀덤 의사결정 6단계 프레임워크</h2>
+  <p>모든 핸드는 아래 6단계를 순서대로 거쳐야 한다. 어느 하나를 건너뛰면 판단 오류가 생긴다.</p>
+
+  <h3>STEP 1. 게임 상황 파악</h3>
+  <ul>
+    <li><strong>포지션 확인:</strong> IP(인 포지션) vs OOP(아웃 오브 포지션)</li>
+    <li><strong>SPR 계산:</strong> 스택 / 현재 팟 &rarr; 올인 각도와 핸드 플랜 결정</li>
+    <li><strong>토너먼트 ICM 압박:</strong> 버블 여부, 스택 차이 확인</li>
+    <li><strong>오픈 사이즈, 누적 베팅금액</strong> 실시간 추적</li>
+  </ul>
+  <div class="formula">SPR = 콜 후 내 스택 &divide; 콜 후 팟 사이즈 &nbsp;|&nbsp; SPR 낮을수록 강한 핸드로만 플레이</div>
+
+  <h3>STEP 2. 상대방 레인지 추적</h3>
+  <ul>
+    <li>포지션 + 액션(오픈/콜/3벳) + 베팅 사이즈를 종합해서 핸드 레인지를 <strong>집합</strong>으로 추적</li>
+    <li>특정 패를 단정하지 않고, 스트릿마다 좁혀감</li>
+    <li>체크는 레인지를 덜 좁혀줌 (강한 핸드도 체크 가능)</li>
+  </ul>
+
+  <h3>STEP 3. 내 액션 결정 (프리플랍)</h3>
+  <ul>
+    <li>내 핸드가 해당 포지션 레인지에 해당하는지 확인</li>
+    <li>오픈 / 콜 / 3벳 선택</li>
+    <li>3벳 시 벨류와 블러프를 같은 사이즈로, 적절한 비율로 구성</li>
+  </ul>
+
+  <h3>STEP 4. 보드 분석 (플랍~리버)</h3>
+  <ul>
+    <li><strong>보드 텍스처:</strong> 드라이/웻, 레인보우/모노톤, 페어 보드</li>
+    <li><strong>레인지 어드밴티지:</strong> 내 레인지 vs 상대 레인지 중 누가 이 보드에 유리한가</li>
+    <li><strong>너츠 어드밴티지:</strong> 강한 핸드를 누가 더 많이 가지고 있나</li>
+    <li>이길 수 있는 콤보 vs 상대가 이길 수 있는 콤보 계산</li>
+  </ul>
+
+  <h3>STEP 5. 상대 베팅 시 콜 판단</h3>
+  <ul>
+    <li>팟 오즈 계산: 콜 금액 &divide; 콜 후 팟 사이즈</li>
+    <li>내 에쿼티(이길 수 있는 콤보 비율) 계산</li>
+    <li>드로우 핸드라면 <strong>임플라이드 오즈</strong> 추가 고려</li>
+    <li>리버스 임플라이드 오즈 확인 (맞아도 상대가 더 강할 가능성)</li>
+    <li>세미블러프 레이즈 옵션이 있을 경우 폴드 에쿼티까지 포함</li>
+  </ul>
+
+  <h3>STEP 6. 내가 베팅/레이즈할 경우</h3>
+  <ul>
+    <li>벨류벳인지 블러프인지 먼저 분류</li>
+    <li>벨류와 블러프는 <strong>같은 사이즈</strong>로 베팅 (사이즈로 패턴 노출 방지)</li>
+    <li>벨류벳: 상대 콜 레인지 파악 &rarr; 최대 추출 사이즈 결정</li>
+    <li>블러프: 상대 에쿼티 추정 &rarr; 폴드 에쿼티가 생기는 최소 사이즈 결정</li>
+    <li>체크할 때도 강한 핸드를 섞어서 <strong>레인지 보호</strong></li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 6단계 빠른 적용 예시</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>상황:</strong> 6-max 토너먼트, 100BB, 블라인드 100/200</p>
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">Q</span><span class="suit">&spades;</span></div>
+        <div class="poker-card heart"><span class="rank">Q</span><span class="suit">&hearts;</span></div>
+      </div>
+      <p><strong>포지션:</strong> HJ</p>
+
+      <div class="sim-step">
+        <div class="step-label">STEP 1 - 상황 파악</div>
+        HJ는 IP에 가까운 포지션 / SPR = 100BB / 토너먼트 중반
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 2 - 레인지 추적</div>
+        UTG, UTG+1 폴드 &rarr; 내 차례
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 3 - 액션 결정</div>
+        QQ는 HJ 레인지에서 확실한 오픈 핸드 &rarr; 오픈 450<br>
+        BTN 3벳 1,350 / SB,BB 폴드
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 2 업데이트</div>
+        BTN 3벳 레인지 = QQ+, AKs, AKo, AQs + 블러프(A5s등)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 3 재결정</div>
+        QQ vs BTN 3벳 레인지 에쿼티 약 58% &rarr; 4벳 3,800 선택 (벨류 4벳)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 4 - 플랍 분석</div>
+        <div class="card-group">
+          <div class="poker-card spade"><span class="rank">J</span><span class="suit">&spades;</span></div>
+          <div class="poker-card diamond"><span class="rank">7</span><span class="suit">&diams;</span></div>
+          <div class="poker-card club"><span class="rank">2</span><span class="suit">&clubs;</span></div>
+        </div>
+        오버페어, 레인지 어드밴티지 있음
+      </div>
+      <div class="sim-step">
+        <div class="step-label">STEP 5 - 상대 체크</div>
+        상대 체크 &rarr; C-bet 1/3 팟 시도
+      </div>
+      <div class="sim-result">
+        STEP 6: 벨류벳 1,800 &rarr; 상대 콜 &rarr; 턴/리버 지속 추출
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section id="sec-p2">
+  <h2>PART 2. 레인지 추적 완전 가이드</h2>
+  <p>레인지는 상대가 가질 수 있는 핸드의 <strong>집합</strong>이다. 특정 패를 단정하는 순간 리딩 오류가 생긴다.</p>
+
+  <h3>2-1. 포지션별 기본 오픈 레인지</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>포지션</th><th>레인지 %</th><th>특징</th></tr>
+    <tr><td>UTG</td><td>13~15%</td><td>프리미엄 + 강한 핸드 위주</td></tr>
+    <tr><td>UTG+1/MP</td><td>15~18%</td><td>조금 더 넓어짐</td></tr>
+    <tr><td>HJ</td><td>18~20%</td><td>브로드웨이 수티드 추가</td></tr>
+    <tr><td>CO</td><td>25~27%</td><td>suited connector 적극 포함</td></tr>
+    <tr><td>BTN</td><td>40~45%</td><td>가장 넓은 레인지</td></tr>
+    <tr><td>SB</td><td>45~50%</td><td>OOP라 실제론 4벳 비율 높음</td></tr>
+    <tr><td>BB</td><td>디펜스</td><td>팟 오즈로 매우 넓게 콜</td></tr>
+  </table></div>
+
+  <h3>2-2. 액션에 따른 레인지 필터링</h3>
+  <h4>오픈 후 콜드콜</h4>
+  <ul>
+    <li>3벳할 만큼 강하지 않고 폴드할 만큼 약하지 않은 핸드</li>
+    <li>주로: 중간 포켓페어(TT~55), suited connector, 브로드웨이 수티드</li>
+    <li>제외: AA/KK/QQ/AK (대부분 3벳), 72o 같은 쓰레기</li>
+  </ul>
+
+  <h4>3벳 레인지 구조</h4>
+  <ul>
+    <li><strong>벨류 3벳:</strong> AA, KK, QQ, JJ, AKs, AKo (일부: AQs)</li>
+    <li><strong>블러프 3벳:</strong> A5s~A2s (너트 블러프), KQs, suited connector</li>
+    <li>중간 강도 핸드 (TT, 99, AJo)는 오히려 <strong>콜</strong>이 맞는 경우 많음</li>
+  </ul>
+
+  <h4>4벳 레인지</h4>
+  <ul>
+    <li><strong>벨류 4벳:</strong> AA, KK, (QQ, AKs)</li>
+    <li><strong>블러프 4벳:</strong> A5s~A2s (블로커 목적)</li>
+    <li>QQ, JJ, AK를 4벳 콜하는 상대는 강한 상대</li>
+  </ul>
+
+  <h3>2-3. 베팅 사이즈로 레인지 추가 필터</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>사이즈</th><th>레인지 해석</th><th>대응</th></tr>
+    <tr><td>1/4~1/3 팟</td><td>폴라라이즈 안된 레인지, 씬 벨류</td><td>넓게 콜</td></tr>
+    <tr><td>1/2~2/3 팟</td><td>가장 일반적, 밸런스된 레인지</td><td>팟 오즈 계산</td></tr>
+    <tr><td>팟~오버벳</td><td>폴라라이즈 (너츠 or 블러프)</td><td>블러프캐치 판단</td></tr>
+  </table></div>
+
+  <h3>2-4. 보드 텍스처에 대입해서 필터링</h3>
+  <p>플랍이 깔리면 상대 레인지를 보드에 대입해서 걸러내야 한다.</p>
+  <p><strong>예시:</strong> 상대 BTN 오픈, 내가 BB 콜</p>
+  <p><strong>플랍:</strong></p>
+  <div class="card-group">
+    <div class="poker-card spade"><span class="rank">K</span><span class="suit">&spades;</span></div>
+    <div class="poker-card diamond"><span class="rank">9</span><span class="suit">&diams;</span></div>
+    <div class="poker-card club"><span class="rank">4</span><span class="suit">&clubs;</span></div>
+  </div>
+  <ul>
+    <li><strong>강하게 히트:</strong> KK(세트), K9s, 99, 44, KQ, KJ, KT</li>
+    <li><strong>중간 히트:</strong> AA/QQ/JJ(오버페어)</li>
+    <li><strong>완전 미스:</strong> 67s, 45s 등 낮은 suited connector</li>
+  </ul>
+  <div class="info-box">
+    <div class="label">사이즈별 해석</div>
+    <strong>작은 사이즈 C-bet</strong> &rarr; 레인지 넓음, 강도 낮음<br>
+    <strong>오버벳</strong> &rarr; KK/99/K9 (너츠) or 완전 에어 블러프
+  </div>
+
+  <h3>2-5. 턴/리버에서 계속 업데이트</h3>
+  <ul>
+    <li>프리플랍 BTN 오픈 &rarr; 레인지 40%</li>
+    <li>플랍 C-bet &rarr; 에어 일부 제거, 미스 핸드 필터</li>
+    <li>턴 배럴 &rarr; 드로우 미스, 약한 페어 대부분 제거</li>
+    <li>리버 배럴 &rarr; 남은 레인지 = <strong>너츠 or 블러프</strong>에 가까워짐</li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 레인지 추적 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>상황:</strong> 6-max 100BB / 블라인드 100/200</p>
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card heart"><span class="rank">A</span><span class="suit">&hearts;</span></div>
+        <div class="poker-card heart"><span class="rank">K</span><span class="suit">&hearts;</span></div>
+      </div>
+      <p><strong>포지션:</strong> CO</p>
+      <div class="sim-step">
+        <div class="step-label">프리플랍</div>
+        UTG 오픈 450 &rarr; 레인지 13% (QQ+, AK, AQs, KQs 등)<br>
+        내가 CO 3벳 1,350 &rarr; UTG 콜<br>
+        <strong>제거:</strong> 블러프 핸드, AJo 이하 (대부분 폴드)<br>
+        <strong>남은 것:</strong> QQ, JJ, TT, AQs, KQs (4벳 안 했으니 AA/KK 거의 없음)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">플랍 Q&diams; 7&clubs; 2&hearts;</div>
+        UTG 체크 &rarr; QQ 슬로우플레이 or 약한 핸드 체크<br>
+        내 C-bet &rarr; UTG 콜<br>
+        <strong>남은 레인지:</strong> QQ(세트), 77(세트), TT, JJ, AQ(탑페어)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">턴 J&spades;</div>
+        UTG 베팅 &rarr; 레인지 더 강해짐<br>
+        <strong>남은 것:</strong> QQ(풀하우스), JJ(세트), AQ(트립스)
+      </div>
+      <div class="sim-result">
+        AK(내 핸드)는 이 상황에서 팟 오즈 확인 후 <strong>폴드 검토</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section id="sec-p3">
+  <h2>PART 3. 콤보 수 계산 완전 가이드</h2>
+  <p>콤보 계산은 에쿼티의 수학적 기반이다. 외워두면 실전에서 빠르게 판단 가능하다.</p>
+
+  <h3>3-1. 기본 조합 공식</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>핸드 종류</th><th>기본 콤보 수</th><th>공식</th></tr>
+    <tr><td>포켓페어 (예: AA)</td><td>6가지</td><td>4 &times; 3 &divide; 2 = 6</td></tr>
+    <tr><td>오프수트 (예: AKo)</td><td>12가지</td><td>4 &times; 3 = 12</td></tr>
+    <tr><td>수티드 (예: AKs)</td><td>4가지</td><td>수트 4가지</td></tr>
+    <tr><td>특정 수트 조합</td><td>1가지</td><td>단 1개</td></tr>
+  </table></div>
+  <div class="formula">포켓페어 = 6 &nbsp;|&nbsp; 오프수트 = 12 &nbsp;|&nbsp; 수티드 = 4</div>
+
+  <h3>3-2. 블로커 적용</h3>
+  <p>보드카드/내 패로 콤보가 감소한다.</p>
+  <p><strong>예시:</strong> 내 핸드 A&spades;K&hearts; / 보드 A&diams; K&clubs; 7&spades;</p>
+  <ul>
+    <li>AA: 원래 6콤보 &rarr; 남은 A 2장 &rarr; 2&times;1&divide;2 = <strong>1콤보</strong></li>
+    <li>AK: 남은 A 2장 &times; 남은 K 2장 = <strong>4콤보</strong></li>
+  </ul>
+  <div class="info-box">
+    <div class="label">블로커 감소 규칙</div>
+    보드에 같은 숫자 1장 깔릴 때마다:<br>
+    포켓페어: 6 &rarr; 3 (절반) / 오프수트: 12 &rarr; 9 (3/4) / 수티드: 4 &rarr; 3 (3/4)
+  </div>
+
+  <h3>3-3. 에쿼티로 변환</h3>
+  <div class="formula">에쿼티 = 내가 이기는 콤보 수 &divide; 상대 전체 레인지 콤보 수</div>
+  <p>예시: 상대 레인지 50콤보, 내가 이기는 30콤보 &rarr; 에쿼티 60% &rarr; 팟 오즈 33%면 콜!</p>
+
+  <h3>3-4. 룰 오브 4 & 2</h3>
+  <ul>
+    <li><strong>플랍 &rarr; 리버</strong> (카드 2장 남음): 아웃 수 &times; 4 = 대략적 에쿼티(%)</li>
+    <li><strong>턴 &rarr; 리버</strong> (카드 1장 남음): 아웃 수 &times; 2 = 대략적 에쿼티(%)</li>
+  </ul>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>드로우 종류</th><th>아웃 수</th><th>플랍 에쿼티</th><th>턴 에쿼티</th></tr>
+    <tr><td>플러시 드로우</td><td>9</td><td>~36%</td><td>~18%</td></tr>
+    <tr><td>오픈엔드 스트레이트</td><td>8</td><td>~32%</td><td>~16%</td></tr>
+    <tr><td>거트샷 스트레이트</td><td>4</td><td>~16%</td><td>~8%</td></tr>
+    <tr><td>오버카드 2장</td><td>6</td><td>~24%</td><td>~12%</td></tr>
+    <tr><td>플러시 + 오픈엔드</td><td>15</td><td>~54%</td><td>~30%</td></tr>
+    <tr><td>페어 &rarr; 트립스</td><td>2</td><td>~8%</td><td>~4%</td></tr>
+  </table></div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 콤보 계산 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>내 핸드:</strong> AK / <strong>보드:</strong> A&spades; K&diams; Q&clubs; J&hearts; (턴까지)</p>
+      <div class="sim-step">
+        <div class="step-label">상대 UTG 레인지 콤보 계산</div>
+        스트레이트 (AT): A 3장 &times; T 4장 = ATo 12 + ATs 3 = <strong>15콤보</strong><br>
+        투페어 (AK): 남은 A3 &times; K3 = 약 <strong>12콤보</strong><br>
+        세트: AA(3) + KK(3) + QQ(3) + JJ(3) = <strong>12콤보</strong><br>
+        블러프 (미스 드로우 98s): <strong>4콤보</strong>
+      </div>
+      <div class="sim-result">
+        내가 이기는: 19콤보 / 지는: 12콤보<br>
+        <strong>에쿼티 = 19&divide;31 = 약 61%</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section id="sec-p4">
+  <h2>PART 4. 팟 오즈 & 임플라이드 오즈</h2>
+
+  <h3>4-1. 팟 오즈 기본 공식</h3>
+  <div class="formula">팟 오즈 = 콜해야 하는 금액 &divide; (콜 후 총 팟 사이즈)</div>
+  <p>예시: 현재 팟 100 / 상대 베팅 50 &rarr; 콜 후 팟 200 &rarr; 팟 오즈 25%</p>
+  <p>&rarr; 내 에쿼티가 25% 이상이면 콜이 수익</p>
+
+  <h3>4-2. 베팅 사이즈별 필요 최소 에쿼티</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>상대 베팅 크기</th><th>필요 최소 에쿼티</th></tr>
+    <tr><td>1/4 팟 벳</td><td>17%</td></tr>
+    <tr><td>1/3 팟 벳</td><td>20%</td></tr>
+    <tr><td>1/2 팟 벳</td><td>25%</td></tr>
+    <tr><td>2/3 팟 벳</td><td>29%</td></tr>
+    <tr><td>팟 벳 (100%)</td><td>33%</td></tr>
+    <tr><td>1.5배 오버벳</td><td>38%</td></tr>
+    <tr><td>2배 오버벳</td><td>40%</td></tr>
+  </table></div>
+  <div class="info-box">
+    <div class="label">빠른 암산</div>
+    팟의 절반 쐈으면 25% / 팟 전체 쐈으면 33% 이상이면 콜
+  </div>
+
+  <h3>4-3. 임플라이드 오즈</h3>
+  <div class="formula">임플라이드 팟 오즈 = 콜 금액 &divide; (콜 후 팟 + 추가 예상 금액)</div>
+  <p>예시: 팟 100 / 상대 베팅 50 / 상대 스택 500</p>
+  <ul>
+    <li>팟 오즈: 50&divide;200 = 25%</li>
+    <li>내 에쿼티 (거트샷): 8% &rarr; 팟 오즈 기준 폴드</li>
+    <li>맞았을 때 400 더 받을 수 있다면: 50&divide;600 = 8.3% &rarr; 콜 가능</li>
+  </ul>
+  <div class="info-box success">
+    <div class="label">임플라이드 오즈 좋은 상황</div>
+    상대 스택이 깊고, 내 드로우가 숨겨져 있을 때
+  </div>
+  <div class="info-box danger">
+    <div class="label">리버스 임플라이드 오즈 (나쁜 상황)</div>
+    드로우가 뻔히 보이거나 맞아도 상대가 더 강할 수 있을 때
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 팟 오즈 vs 임플라이드 오즈</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">8</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">9</span><span class="suit">&spades;</span></div>
+      </div>
+      <p><strong>보드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">J</span><span class="suit">&spades;</span></div>
+        <div class="poker-card diamond"><span class="rank">T</span><span class="suit">&diams;</span></div>
+        <div class="poker-card heart"><span class="rank">2</span><span class="suit">&hearts;</span></div>
+      </div>
+      <p>팟: 1,000 / 상대 베팅: 600</p>
+      <div class="sim-step">
+        <div class="step-label">팟 오즈 계산</div>
+        600 &divide; 2,200 = <strong>27%</strong>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">에쿼티 계산</div>
+        오픈엔드(8) + 플러시드로우(9) - 겹치는(2) = 15아웃<br>
+        15 &times; 4 = <strong>60%</strong> &rarr; 팟 오즈 27% 훨씬 초과
+      </div>
+      <div class="sim-step">
+        <div class="step-label">세미블러프 레이즈 검토</div>
+        레이즈 2,000 / 폴드 확률 40% / 드로우 에쿼티 54%<br>
+        EV = (0.4&times;1600) + (0.6&times;0.54&times;5000) - (0.6&times;0.46&times;2000)<br>
+        = 640 + 1620 - 552 = <strong>+1,708</strong>
+      </div>
+      <div class="sim-result">
+        레이즈가 최선! EV +1,708
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 5 -->
+<section id="sec-p5">
+  <h2>PART 5. 베팅 사이즈 계산</h2>
+  <p>베팅 사이즈는 상대가 실수하도록 유도하는 크기다.</p>
+
+  <h3>5-1. 벨류벳 사이즈 계산</h3>
+  <p><strong>원칙:</strong> 상대 콜 레인지의 가장 약한 핸드가 콜할 수 있는 최대 금액</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>상황</th><th>권장 사이즈</th><th>이유</th></tr>
+    <tr><td>드라이 보드 + 강한 핸드</td><td>1/2 ~ 2/3 팟</td><td>상대 콜 레인지 넓음</td></tr>
+    <tr><td>웻 보드 + 강한 핸드</td><td>2/3 ~ 팟</td><td>드로우에 비싸게</td></tr>
+    <tr><td>리버 + 너츠</td><td>팟 ~ 오버벳</td><td>최대 벨류 추출</td></tr>
+    <tr><td>리버 + 씬 벨류</td><td>1/3 ~ 1/2 팟</td><td>약한 핸드만 콜하게</td></tr>
+  </table></div>
+
+  <h3>5-2. 블러프 사이즈 계산</h3>
+  <div class="formula">B &gt; 현재팟 &times; X &divide; (1 - 2X) &nbsp;&nbsp;(X = 상대 에쿼티)</div>
+
+  <h3>5-3. 벨류:블러프 비율</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>베팅 사이즈</th><th>벨류:블러프</th><th>상대 필요 에쿼티</th></tr>
+    <tr><td>1/3 팟</td><td>5 : 1</td><td>20%</td></tr>
+    <tr><td>1/2 팟</td><td>3 : 1</td><td>25%</td></tr>
+    <tr><td>2/3 팟</td><td>2.5 : 1</td><td>29%</td></tr>
+    <tr><td>팟 벳</td><td>2 : 1</td><td>33%</td></tr>
+    <tr><td>2배 오버벳</td><td>1 : 1</td><td>40%</td></tr>
+  </table></div>
+  <div class="info-box danger">
+    <div class="label">절대 금지</div>
+    벨류만 크게, 블러프만 작게 &rarr; 상대가 쉽게 읽힘
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 벨류벳 vs 블러프 사이즈</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>리버</strong> / 팟 2,000 / 보드 A K Q J 2</p>
+      <div class="sim-step">
+        <div class="step-label">벨류벳 - AK (투페어)</div>
+        상대 콜 가능: AX, KK, QQ<br>
+        가장 약한 콜 핸드 A5 에쿼티: 30%<br>
+        B = 2000 &times; 0.30 &divide; (1-0.60) = 1,500<br>
+        &rarr; 팟의 75% 베팅
+      </div>
+      <div class="sim-step">
+        <div class="step-label">블러프 - 9&spades;8&spades; (드로우 미스)</div>
+        상대 폴드 가능: 미들 페어(에쿼티 30%)<br>
+        B &gt; 1,500 &rarr; 1,500 이상 베팅 시 폴드 에쿼티 발생
+      </div>
+      <div class="sim-result">
+        벨류벳과 같은 사이즈 1,500으로 블러프 &rarr; 레인지 보호 완성
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 6 -->
+<section id="sec-p6">
+  <h2>PART 6. 4벳 블러프 전략</h2>
+  <p>4벳 레인지에도 벨류:블러프 비율이 있어야 한다. 블러프 없이 벨류만 4벳하면 상대는 폴드하면 그만이다.</p>
+
+  <h3>6-1. 4벳 사이즈와 비율</h3>
+  <p>일반적인 4벳 사이즈: 3벳의 <strong>2.5~3배</strong></p>
+  <p>예시: 오픈 450 &rarr; 3벳 1,350 &rarr; 4벳 약 3,000~3,500</p>
+  <div class="formula">상대 팟 오즈 약 25~30% &rarr; 블러프 비율 25~30% = 벨류 3 : 블러프 1</div>
+
+  <h3>6-2. 4벳 블러프 핸드 선택 기준</h3>
+  <h4>기준 1: A 블로커 (가장 중요)</h4>
+  <p>내가 A를 들고 있으면 상대 AA 6콤보 &rarr; 3콤보로 감소 &rarr; 폴드 에쿼티 증가</p>
+  <ul>
+    <li><strong>최적:</strong> A5s, A4s, A3s, A2s</li>
+    <li><strong>차선:</strong> K5s, K4s (K 블로커, 수티드)</li>
+  </ul>
+  <div class="info-box">
+    <div class="label">왜 수티드인가?</div>
+    A5o는 5벳 올인 시 폴드해도 에쿼티 없음. A5s는 콜하게 되면 플러시 드로우 에쿼티(~35~38%) 존재
+  </div>
+
+  <h4>기준 2: 폴드해도 되는 핸드</h4>
+  <div class="info-box danger">
+    <div class="label">JJ, TT, 99를 4벳 블러프로 쓰지 말 것</div>
+    이 핸드들은 4벳 콜이 맞음. 상대 5벳 올인 시 에쿼티가 있어서 버리기 아까움.
+  </div>
+
+  <h3>6-3. 실전 4벳 레인지 예시</h3>
+  <p><strong>상황:</strong> CO 오픈, BTN 3벳</p>
+  <ul>
+    <li><strong>4벳 벨류:</strong> AA, KK, QQ, AKs, AKo</li>
+    <li><strong>4벳 블러프:</strong> A5s, A4s, A3s, A2s / K5s, K4s</li>
+    <li><strong>콜 레인지:</strong> JJ, TT, 99, AQs, KQs, QJs, JTs</li>
+    <li><strong>폴드:</strong> 77 이하, AJo, ATo, KQo (OOP면)</li>
+  </ul>
+
+  <h3>6-4. 포지션과 ICM 고려</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>상황</th><th>4벳 블러프 전략</th></tr>
+    <tr><td>IP 4벳</td><td>블러프 비율 약간 낮게</td></tr>
+    <tr><td>OOP 4벳</td><td>블러프 비율 약간 높게</td></tr>
+    <tr><td>버블 근처</td><td>4벳 블러프 빈도 대폭 줄이기</td></tr>
+    <tr><td>숏스택 상대</td><td>4벳 블러프 의미 없음</td></tr>
+    <tr><td>딥스택 상대</td><td>4벳 블러프 효과 최대</td></tr>
+  </table></div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 4벳 블러프 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>상황:</strong> 6-max 100BB / 토너먼트 중반</p>
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">A</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">5</span><span class="suit">&spades;</span></div>
+      </div>
+      <p>CO 오픈 900 &rarr; BTN 3벳 2,700 &rarr; SB,BB 폴드</p>
+      <div class="sim-step">
+        <div class="step-label">블로커 분석</div>
+        A&spades; 블로커 &rarr; 상대 AA 3콤보&rarr;1.5콤보 / AK 16&rarr;9콤보<br>
+        5&spades; 수티드 &rarr; 5벳 올인 콜 시 ~35% 에쿼티
+      </div>
+      <div class="sim-step">
+        <div class="step-label">4벳 사이즈</div>
+        2,700 &times; 2.8 = 약 7,500
+      </div>
+      <div class="sim-step">
+        <div class="step-label">상대 반응별 시나리오</div>
+        &bull; 상대 폴드(40%): 팟 3,600 획득<br>
+        &bull; 상대 콜(35%): A나 5 히트하면 벨류, 미스면 포기<br>
+        &bull; 상대 5벳(25%): A5s 폴드 (계획의 일부)
+      </div>
+      <div class="sim-result">
+        EV = 0.40&times;3600 + 0.35&times;(히트시 벨류) - 0.25&times;7500 &rarr; 수익적
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 7 -->
+<section id="sec-p7">
+  <h2>PART 7. 3벳 콜 레인지 & 올인 판단</h2>
+
+  <h3>7-1. 3벳 콜 레인지 구성 기준</h3>
+  <h4>기준 1: 포지션</h4>
+  <ul>
+    <li><strong>IP 콜:</strong> 플랍 이후 유리 &rarr; 콜 레인지 넓게</li>
+    <li><strong>OOP 콜:</strong> 불리 &rarr; 콜 레인지 좁게, 4벳 or 폴드 비율 높이기</li>
+  </ul>
+  <h4>기준 2: 에쿼티 + 플레이어빌리티</h4>
+  <ul>
+    <li><strong>좋은 콜:</strong> 셋 가능한 포켓페어(22~99), suited connector</li>
+    <li><strong>나쁜 콜:</strong> AJo, ATo (도미네이트 위험), KQo (OOP)</li>
+  </ul>
+  <h4>기준 3: SPR</h4>
+  <ul>
+    <li>SPR 3 이하: 강한 핸드 위주 콜</li>
+    <li>SPR 10 이상: 포켓페어/suited connector 콜 가치 상승</li>
+  </ul>
+
+  <h3>7-2. 올인 판단 기준</h3>
+  <div class="formula">필요 에쿼티 = 콜 금액 &divide; 콜 후 팟</div>
+  <div class="tbl-wrap"><table>
+    <tr><th>SPR</th><th>올인 핸드 기준</th></tr>
+    <tr><td>1 이하</td><td>탑페어 굿킥 이상</td></tr>
+    <tr><td>1~3</td><td>투페어 이상</td></tr>
+    <tr><td>3~6</td><td>셋 이상, 강한 드로우 콤보</td></tr>
+    <tr><td>6~10</td><td>스트레이트/플러시 이상</td></tr>
+    <tr><td>10 이상</td><td>너츠급만</td></tr>
+  </table></div>
+
+  <h3>세미블러프 올인 EV</h3>
+  <div class="formula">EV = (폴드%&times;팟) + (콜%&times;에쿼티&times;최종팟) - (콜%&times;미스%&times;투자금)</div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: ICM 버블 올인 판단</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>상황:</strong> 토너먼트 버블 / 5명 남음 4명 입상</p>
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">A</span><span class="suit">&spades;</span></div>
+        <div class="poker-card heart"><span class="rank">J</span><span class="suit">&hearts;</span></div>
+      </div>
+      <p>스택: 나(BTN) 80,000 / BB 45,000 / SB 숏스택 15,000</p>
+      <div class="sim-step">
+        <div class="step-label">칩 EV 계산</div>
+        AJo vs BB 3벳 레인지(QQ+,AK,AQs) 에쿼티: 약 30%<br>
+        팟 오즈: 9,500 &divide; 30,000 = 31.7% &rarr; 거의 손익분기
+      </div>
+      <div class="sim-step">
+        <div class="step-label">ICM 분석</div>
+        콜해서 지면: 0 (버블 아웃)<br>
+        콜해서 이기면: 128,000 (입상 확정)<br>
+        폴드하면: 70,500 유지 (여전히 입상 가능)
+      </div>
+      <div class="sim-result">
+        ICM 압박으로 AJo는 <strong>폴드</strong>가 정답<br>
+        AK였다면? 에쿼티 ~43% &rarr; 4벳 올인 고려
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 8 -->
+<section id="sec-p8">
+  <h2>PART 8. MDF (최소 방어 빈도)</h2>
+  <p>상대 블러프를 수익 없게 만들려면 내가 얼마나 자주 콜/레이즈해야 하는가.</p>
+
+  <div class="formula">MDF = 1 - (베팅 사이즈 &divide; 베팅 후 팟)</div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>상대 베팅 사이즈</th><th>MDF (방어 빈도)</th></tr>
+    <tr><td>1/3 팟</td><td>75%</td></tr>
+    <tr><td>1/2 팟</td><td>67%</td></tr>
+    <tr><td>2/3 팟</td><td>60%</td></tr>
+    <tr><td>팟 벳</td><td>50%</td></tr>
+    <tr><td>2배 오버벳</td><td>33%</td></tr>
+  </table></div>
+
+  <div class="info-box warn">
+    <div class="label">핵심</div>
+    MDF를 모르면 폴드를 너무 많이 해서 블러프에 착취당한다
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: MDF 적용 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>리버</strong> / 팟 2,000 / 보드 K 9 5 2 7 (레인보우)</p>
+      <p><strong>내 핸드:</strong> J&spades;T&spades; (완전 미스) / 상대 베팅: 1,000 (1/2팟)</p>
+      <div class="sim-step">
+        <div class="step-label">MDF 계산</div>
+        MDF = 1 - (1,000 &divide; 3,000) = <strong>67%</strong><br>
+        &rarr; 내 레인지의 67% 이상을 디펜드해야 함
+      </div>
+      <div class="sim-step">
+        <div class="step-label">디펜드 구성</div>
+        페어 이상(K페어, 9페어 등): 50%<br>
+        블러프캐처(JT, QJ 등): 17%<br>
+        합계: 67% = MDF 충족
+      </div>
+      <div class="sim-result">
+        JT는 블러프캐처로 콜 레인지에 포함해야 함<br>
+        폴드하면 상대 1/2팟 블러프가 무조건 수익
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 9 -->
+<section id="sec-p9">
+  <h2>PART 9. GTO vs 익스플로잇 전략</h2>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>구분</th><th>GTO</th><th>익스플로잇</th></tr>
+    <tr><td>목적</td><td>착취당하지 않는 균형</td><td>상대 실수 최대 이익화</td></tr>
+    <tr><td>장점</td><td>누구에게도 안전</td><td>최대 EV 창출</td></tr>
+    <tr><td>단점</td><td>최대 EV 아닐 수 있음</td><td>역착취 당할 수 있음</td></tr>
+    <tr><td>언제</td><td>강한 상대, 모르는 상대</td><td>상대 패턴 파악 후</td></tr>
+  </table></div>
+
+  <h3>9-2. 익스플로잇의 근거</h3>
+  <ul>
+    <li><strong>상대가 오버폴드:</strong> 블러프 빈도 높이기</li>
+    <li><strong>상대가 스테이션:</strong> 블러프 줄이고 벨류만</li>
+    <li><strong>상대가 레이즈에 항상 폴드:</strong> 더 자주 레이즈</li>
+    <li><strong>상대가 강할 때만 큰 베팅:</strong> 큰 베팅 &rarr; 폴드 or 너츠로 콜</li>
+  </ul>
+  <div class="info-box">
+    <div class="label">판단 기준</div>
+    상대를 읽을 수 있을 때 익스플로잇 / 강한 상대나 처음 보는 상대는 GTO 기반
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: GTO vs 익스플로잇 선택</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>내 핸드:</strong> A&spades;Q&spades; / <strong>보드:</strong> K&diams; 9&spades; 3&clubs; 7&hearts; 2&spades; / 팟 3,000</p>
+      <div class="sim-step">
+        <div class="step-label">GTO 기준</div>
+        리버 1/2팟 벨류벳 + 블러프 1/3 섞기 &rarr; 상대가 최적으로 플레이해도 이익
+      </div>
+      <div class="sim-step">
+        <div class="step-label">익스플로잇 1: 항상 폴드하는 타입</div>
+        관찰: 지난 5핸드에서 리버 베팅에 4번 폴드<br>
+        &rarr; 블러프 비율 높이기 (에어로도 1/2팟 블러프)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">익스플로잇 2: 항상 콜하는 타입</div>
+        &rarr; 블러프 완전 제거, 씬 벨류도 베팅<br>
+        &rarr; AQ 탑킥이면 3/4팟 벨류벳 실행
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 10 -->
+<section id="sec-p10">
+  <h2>PART 10. 폴라라이즈 vs 머지드 레인지</h2>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>구분</th><th>폴라라이즈</th><th>머지드</th></tr>
+    <tr><td>베팅 핸드</td><td>너츠 or 블러프</td><td>중간 강도까지 포함</td></tr>
+    <tr><td>사이즈</td><td>크게 (팟+)</td><td>작게 (1/3~1/2팟)</td></tr>
+    <tr><td>적합한 상황</td><td>레인지 어드밴티지 큼</td><td>상대 레인지 약할 때</td></tr>
+    <tr><td>목적</td><td>최대 벨류 + 폴드 에쿼티</td><td>씬 벨류 추출</td></tr>
+  </table></div>
+
+  <h3>보드 텍스처별 선택</h3>
+  <ul>
+    <li><strong>드라이 보드(K72r) + 어그레서 유리:</strong> 폴라라이즈 (너츠/블러프 대형 벳)</li>
+    <li><strong>웻 보드(JT9 두 수트):</strong> 머지드 (작은 사이즈)</li>
+    <li><strong>페어 보드(KK5):</strong> 폴라라이즈 (세트 or 에어)</li>
+    <li><strong>턴에서 레인지 역전:</strong> 머지드로 전환</li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 폴라라이즈 vs 머지드</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <div class="sim-step">
+        <div class="step-label">시나리오 A: 드라이 보드</div>
+        보드: K&spades; 7&diams; 2&clubs; 3&hearts; 9&spades; / 내 핸드: AK (탑페어)<br>
+        BB는 OOP 디펜스 레인지 &rarr; BTN(나)이 레인지 어드밴티지<br>
+        &rarr; <strong>폴라라이즈: 오버벳 2,000~3,000으로 최대 추출</strong>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">시나리오 B: 스트레이트 보드</div>
+        보드: J&spades; T&diams; 8&clubs; 6&hearts; 2&spades; / 내 핸드: J9 (탑페어)<br>
+        BB 레인지: 스트레이트 완성 핸드 다수 &rarr; BB가 어드밴티지<br>
+        &rarr; <strong>머지드: 1/3팟 씬 벨류 or 체크로 팟 컨트롤</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 11 -->
+<section id="sec-p11">
+  <h2>PART 11. 스퀴즈 플레이</h2>
+  <p>오픈 + 콜러가 있는 상황에서 3벳하는 전략. 두 명 다 폴드 압박.</p>
+
+  <h3>스퀴즈가 강력한 이유</h3>
+  <ul>
+    <li>CO 입장: BTN이 콜했으니 BTN이 4벳할 수도 &rarr; 부담 증가</li>
+    <li>BTN 입장: CO가 4벳할 수도 &rarr; 부담 증가</li>
+    <li>&rarr; 둘 다 폴드 압박! 일반 3벳보다 <strong>폴드 에쿼티 훨씬 높음</strong></li>
+  </ul>
+
+  <h3>스퀴즈 사이즈</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>상황</th><th>사이즈</th></tr>
+    <tr><td>오픈 + 콜러 1명</td><td>오픈의 4~5배</td></tr>
+    <tr><td>오픈 + 콜러 2명</td><td>오픈의 5~6배</td></tr>
+    <tr><td>오픈 + 콜러 3명+</td><td>오픈의 6배 이상</td></tr>
+  </table></div>
+
+  <h3>스퀴즈 레인지</h3>
+  <ul>
+    <li><strong>벨류:</strong> QQ+, AK 등</li>
+    <li><strong>블러프:</strong> A 블로커, 수티드 핸드</li>
+    <li>멀티웨이로 가면 블러프 가치 하락 &rarr; 블러프 비율 줄이기</li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 스퀴즈 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card diamond"><span class="rank">A</span><span class="suit">&diams;</span></div>
+        <div class="poker-card diamond"><span class="rank">5</span><span class="suit">&diams;</span></div>
+      </div>
+      <p>CO 오픈 450 &rarr; BTN 콜 450 &rarr; SB에서 스퀴즈</p>
+      <div class="sim-step">
+        <div class="step-label">사이즈 결정</div>
+        콜러 1명 &rarr; 450 &times; 4.5 = 약 2,000
+      </div>
+      <div class="sim-step">
+        <div class="step-label">기대 시나리오</div>
+        CO 폴드 55% &times; BTN 폴드 70% = <strong>38.5%</strong> 즉시 팟 1,100 획득<br>
+        콜받으면: 플러시 드로우 에쿼티 / 에이스 히트 시 탑페어
+      </div>
+      <div class="sim-result">
+        스퀴즈는 폴드 에쿼티 + 드로우 에쿼티의 시너지 &rarr; 수익적
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 12 -->
+<section id="sec-p12">
+  <h2>PART 12. 동크벳 & 프로브벳</h2>
+
+  <h3>12-1. 동크벳 (Donk Bet)</h3>
+  <p>OOP에서 프리플랍 어그레서보다 <strong>먼저 베팅</strong>하는 전략.</p>
+  <h4>동크벳이 유효한 경우</h4>
+  <ol>
+    <li>보드가 OOP 레인지에 매우 유리할 때 (저카드 보드 등)</li>
+    <li>상대 C-bet 빈도 차단하고 싶을 때</li>
+    <li>특정 드로우나 강한 핸드로 팟 빌딩</li>
+  </ol>
+  <div class="info-box warn">
+    <div class="label">GTO 관점</div>
+    동크벳하면 레인지 정보 노출 &rarr; 제한적 사용. 주로 익스플로잇 목적
+  </div>
+
+  <h3>12-2. 프로브벳 (Probe Bet)</h3>
+  <p>어그레서가 플랍을 <strong>체크</strong>한 이후, OOP가 턴에 베팅하는 전략.</p>
+  <ul>
+    <li>BTN 플랍 체크 &rarr; 레인지 약해짐 (강한 핸드는 보통 C-bet)</li>
+    <li>내가 턴에 베팅해서 약한 레인지 공략</li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 동크벳 & 프로브벳</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>BTN 오픈 &rarr; BB 콜 / 팟 900 / 100BB</p>
+      <div class="sim-step">
+        <div class="step-label">동크벳 시나리오</div>
+        <div class="card-group">
+          <div class="poker-card diamond"><span class="rank">5</span><span class="suit">&diams;</span></div>
+          <div class="poker-card spade"><span class="rank">3</span><span class="suit">&spades;</span></div>
+          <div class="poker-card club"><span class="rank">2</span><span class="suit">&clubs;</span></div>
+        </div>
+        BB 레인지: 45s, 56s, 34s, 22~55 세트 다수 보유<br>
+        BTN: AK, AQ, JJ+ 등 오버카드/오버페어<br>
+        &rarr; BB가 레인지 어드밴티지 &rarr; <strong>동크벳 1/2팟 (450)</strong>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">프로브벳 시나리오</div>
+        플랍 K&spades; 7&diams; 4&clubs; &rarr; BTN 체크 / 턴 9&hearts;<br>
+        BTN 레인지 약화 (AQ, AJ, 미들 포켓페어)<br>
+        &rarr; <strong>프로브벳 1/2팟 (450)</strong>: 약한 핸드 폴드 유도
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 13 -->
+<section id="sec-p13">
+  <h2>PART 13. 오버벳 전략</h2>
+  <p>팟보다 크게 베팅. 너츠 어드밴티지가 있을 때 최대 벨류 추출.</p>
+
+  <h3>오버벳이 유효한 경우</h3>
+  <ol>
+    <li><strong>너츠 어드밴티지:</strong> 이 보드에서 나만 강한 핸드를 가질 수 있음</li>
+    <li><strong>상대 레인지가 미들급:</strong> 폴드 or 콜 모두 내가 유리</li>
+  </ol>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>사이즈</th><th>적합한 상황</th><th>벨류:블러프</th></tr>
+    <tr><td>1.5배</td><td>강한 벨류 or 강한 블러프</td><td>2.5 : 1</td></tr>
+    <tr><td>2배</td><td>너츠급 or 완전 블러프</td><td>1.5 : 1</td></tr>
+    <tr><td>3배+</td><td>극단적 폴라라이즈</td><td>1 : 1</td></tr>
+  </table></div>
+
+  <div class="info-box warn">
+    <div class="label">핵심 원칙</div>
+    오버벳할수록 벨류:블러프 비율이 1:1에 가까워짐. 블러프를 섞지 않으면 착취당함
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 오버벳 실전</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>BTN vs BB / 팟 3,000 / 리버</p>
+      <p><strong>보드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">A</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">K</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">Q</span><span class="suit">&spades;</span></div>
+        <div class="poker-card heart"><span class="rank">J</span><span class="suit">&hearts;</span></div>
+        <div class="poker-card diamond"><span class="rank">5</span><span class="suit">&diams;</span></div>
+      </div>
+      <p><strong>내 핸드:</strong> T&spades;9&spades; (스페이드 플러시)</p>
+      <div class="sim-step">
+        <div class="step-label">너츠 어드밴티지 확인</div>
+        BTN: AKs, AQs, KQs + T&spades;X&spades; &rarr; 플러시 많이 보유<br>
+        BB: 상대적으로 적음 &rarr; BTN(나)이 너츠 어드밴티지
+      </div>
+      <div class="sim-step">
+        <div class="step-label">오버벳 결정</div>
+        오버벳 4,500 (1.5배) &rarr; BB 팟 오즈 37.5%<br>
+        블러프 28% 섞어야 균형
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 14 -->
+<section id="sec-p14">
+  <h2>PART 14. 체크레이즈 빈도 관리</h2>
+
+  <h3>체크레이즈의 역할</h3>
+  <ul>
+    <li><strong>너무 안 하면:</strong> 상대가 마음대로 C-bet &rarr; 블러프 남발도 수익</li>
+    <li><strong>너무 많이 하면:</strong> 레인지 노출 &rarr; 강한 상대가 블러프 안 함</li>
+  </ul>
+
+  <h3>체크레이즈 레인지 구성</h3>
+  <ul>
+    <li><strong>벨류:</strong> 세트, 투페어, 강한 드로우 콤보</li>
+    <li><strong>블러프:</strong> 순수 드로우, 거트샷 + 오버카드</li>
+  </ul>
+  <p><strong>보드별 빈도:</strong> 웻 보드 = 높음 / 드라이 보드 = 낮음</p>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 체크레이즈 결정</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>BB vs BTN / 팟 900 / 플랍</p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">J</span><span class="suit">&spades;</span></div>
+        <div class="poker-card diamond"><span class="rank">9</span><span class="suit">&diams;</span></div>
+        <div class="poker-card spade"><span class="rank">7</span><span class="suit">&spades;</span></div>
+      </div>
+      <p>BTN C-bet 600</p>
+      <div class="sim-step">
+        <div class="step-label">벨류 체크레이즈: J9 (투페어)</div>
+        레이즈 600 &times; 3 = 1,800<br>
+        BTN 콜: JX, 오버페어, 드로우
+      </div>
+      <div class="sim-step">
+        <div class="step-label">블러프 체크레이즈: 8&spades;6&spades;</div>
+        오픈엔드 + 플러시드로우 = 15아웃, 에쿼티 ~54%<br>
+        폴드 에쿼티 + 드로우 에쿼티 = 세미블러프 유효
+      </div>
+      <div class="sim-step">
+        <div class="step-label">체크콜이 맞는 핸드: J8 (탑페어 위크킥)</div>
+        체크레이즈하면 레인지 노출, 콜이 더 안전
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 15 -->
+<section id="sec-p15">
+  <h2>PART 15. 멀티웨이 팟 조정</h2>
+  <p>3명 이상이 참여한 팟은 헤즈업과 전략이 <strong>완전히 다르다</strong>.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>항목</th><th>헤즈업</th><th>3웨이</th><th>4웨이+</th></tr>
+    <tr><td>플러시 드로우 에쿼티</td><td>~36%</td><td>~25%</td><td>~18%</td></tr>
+    <tr><td>블러프 가치</td><td>높음</td><td>낮음</td><td>거의 없음</td></tr>
+    <tr><td>벨류벳 기준</td><td>탑페어+</td><td>투페어+</td><td>세트+</td></tr>
+    <tr><td>블러프 빈도</td><td>33%</td><td>10~15%</td><td>5% 이하</td></tr>
+  </table></div>
+
+  <h3>멀티웨이 전략 핵심</h3>
+  <ul>
+    <li>블러프는 거의 없애고 체크 위주</li>
+    <li>벨류벳은 너츠에 가까운 핸드만</li>
+    <li>팟 컨트롤 강화</li>
+    <li>드로우는 임플라이드 오즈로만 콜 판단</li>
+  </ul>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; 시뮬레이션: 멀티웨이 vs 헤즈업</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>보드: J&spades; 8&diams; 4&clubs; / 팟 2,000 / 내 핸드: K&spades;Q&spades;</p>
+      <div class="sim-step">
+        <div class="step-label">헤즈업이라면</div>
+        상대 1명 &rarr; 블러프 가능<br>
+        1/2팟 &rarr; 상대 폴드 33% 기대 &rarr; EV 수익 가능
+      </div>
+      <div class="sim-step">
+        <div class="step-label">3웨이 실제 상황</div>
+        둘 다 폴드해야 성공: 0.33 &times; 0.33 = <strong>11%</strong> (급감)<br>
+        EV = 0.11&times;2000 - 0.89&times;1000 = <strong>-670</strong>
+      </div>
+      <div class="sim-result">
+        멀티웨이에서 KQs는 <strong>체크</strong> &rarr; 히트하면 벨류벳
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 16 -->
+<section id="sec-p16">
+  <h2>PART 16. 타이밍 & 베팅 패턴 익스플로잇</h2>
+
+  <h3>관찰해야 할 패턴</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>패턴</th><th>해석</th><th>대응</th></tr>
+    <tr><td>강할 때만 크게 베팅</td><td>작은 베팅 = 약함</td><td>작은 벳 콜/레이즈</td></tr>
+    <tr><td>블러프할 때 더 크게</td><td>큰 베팅 = 블러프</td><td>큰 벳에 블러프캐치</td></tr>
+    <tr><td>강한 핸드 항상 C-bet</td><td>체크 = 약함</td><td>체크 후 공격</td></tr>
+    <tr><td>강한 핸드 슬로우플레이</td><td>체크에도 강함 가능</td><td>체크에도 경계</td></tr>
+    <tr><td>리버에서만 밸류</td><td>멀티배럴 = 블러프</td><td>플랍/턴 콜, 리버 폴드</td></tr>
+  </table></div>
+
+  <h3>온라인 vs 라이브</h3>
+  <ul>
+    <li><strong>온라인:</strong> HUD 통계 (VPIP, PFR, AF, CBet%, Fold to CBet%)</li>
+    <li><strong>라이브:</strong> 행동 패턴 메모, 베팅/사이즈 패턴, 쇼다운 핸드 기억</li>
+  </ul>
+  <div class="info-box">
+    <div class="label">HUD 활용</div>
+    CBet% 80%+ &rarr; 체크레이즈 높이기 / Fold to CBet% 70%+ &rarr; C-bet 높이기
+  </div>
+</section>
+
+<!-- PART 17 -->
+<section id="sec-p17">
+  <h2>PART 17. 멘탈 게임</h2>
+  <p>수학을 알아도 멘탈이 무너지면 모든 전략이 무의미해진다.</p>
+
+  <h3>1. 틸트 (Tilt)</h3>
+  <p>뱃 비트, 불운 후 감정적 플레이로 판단력 저하</p>
+  <ul>
+    <li>손실 후 과도한 블러프 시도</li>
+    <li>'이건 맞아야 해' 식의 감정적 콜</li>
+    <li><strong>해결:</strong> 각 핸드를 독립된 결정으로 취급. 틸트 조짐 시 휴식</li>
+  </ul>
+
+  <h3>2. 결정 피로</h3>
+  <ul>
+    <li>장시간 플레이 후 판단력 저하</li>
+    <li><strong>해결:</strong> 정기적 브레이크, 세션 시간 제한</li>
+  </ul>
+
+  <h3>3. 결과 편향 (Resulting)</h3>
+  <ul>
+    <li>좋은 결과 = 맞았다? 나쁜 결과 = 틀렸다? <strong>NO!</strong></li>
+    <li>올바른 관점: <strong>EV 기준</strong>으로 판단 (결과 기준 아님)</li>
+  </ul>
+
+  <h3>4. 선택 편향</h3>
+  <ul>
+    <li>자신의 핸드를 과대평가, 상대 레인지를 단정</li>
+    <li><strong>해결:</strong> 항상 레인지 씽킹 유지</li>
+  </ul>
+
+  <h3>프로들의 멘탈 관리 루틴</h3>
+  <ul>
+    <li><strong>세션 전:</strong> 컨디션 확인, 목표는 '좋은 결정'</li>
+    <li><strong>세션 중:</strong> 뱃 비트 후 2~3핸드 쉬기</li>
+    <li><strong>세션 후:</strong> 핸드 리뷰 (감정 아닌 판단 기준)</li>
+    <li><strong>장기:</strong> 분산(variance) 이해</li>
+  </ul>
+  <div class="info-box success">
+    <div class="label">프로의 사고방식</div>
+    "매번 EV+ 결정을 하면 장기적으로 반드시 수익이 난다"
+  </div>
+</section>
+
+<!-- SIMULATIONS -->
+<section id="sec-sims">
+  <h2>종합 시뮬레이션 10</h2>
+  <p>실전 상황별 의사결정 과정을 단계별로 살펴봅니다.</p>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 1. AK vs 어그레시브 BTN</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>토너먼트 100BB / 6-max</p>
+      <p><strong>내 핸드:</strong></p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">A</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">K</span><span class="suit">&spades;</span></div>
+      </div>
+      <p>포지션: CO</p>
+      <div class="sim-step">
+        <div class="step-label">프리플랍</div>
+        오픈 450 &rarr; BTN 3벳 1,350 &rarr; 내 4벳 3,800 &rarr; BTN 콜<br>
+        BTN 콜 레인지: QQ,JJ,TT / AQs,KQs (AA,KK 없음)<br>
+        팟: 7,800 / SPR: 12.3
+      </div>
+      <div class="sim-step">
+        <div class="step-label">플랍 K&hearts; 7&diams; 2&clubs;</div>
+        레인지 어드밴티지: 내가 유리 (AK 탑페어 탑킥)<br>
+        C-bet 1/3팟 2,600 &rarr; BTN 콜
+      </div>
+      <div class="sim-step">
+        <div class="step-label">턴 3&spades;</div>
+        블랭크 카드 / 이기는 콤보 20 >> 지는 콤보 6<br>
+        2/3팟 8,700 &rarr; BTN 콜
+      </div>
+      <div class="sim-step">
+        <div class="step-label">리버 J&spades;</div>
+        JJ 세트 업그레이드 (3콤보) / 이기는 12 > 지는 3<br>
+        2/3팟 20,000 벨류벳 유지
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 2. 세미블러프 드로우</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>80BB / BTN</p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">9</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">8</span><span class="suit">&spades;</span></div>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">플랍 J&spades; T&spades; 3&diams;</div>
+        아웃: 오픈엔드8 + 플러시9 - 겹침2 = 15 &rarr; 에쿼티 54%<br>
+        HJ C-bet 800 &rarr; 팟 오즈 29% < 에쿼티 54%<br>
+        세미블러프 레이즈 EV = +2,305 &rarr; <strong>레이즈 2,500</strong>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">턴 2&spades;</div>
+        플러시 완성! HJ 체크 &rarr; 벨류벳 4,000
+      </div>
+      <div class="sim-step">
+        <div class="step-label">리버 K&hearts;</div>
+        HJ 올인 14,000 &rarr; 에쿼티 81% >> 팟 오즈 33% &rarr; <strong>콜</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 3. 탑페어 블러프캐치</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>파이널 테이블 100BB / BB</p>
+      <div class="card-group">
+        <div class="poker-card spade"><span class="rank">K</span><span class="suit">&spades;</span></div>
+        <div class="poker-card spade"><span class="rank">Q</span><span class="suit">&spades;</span></div>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">플랍 K&diams; 8&spades; 4&spades;</div>
+        탑페어 + 플러시드로우 / C-bet 3,200<br>
+        에쿼티 65% &rarr; 체크레이즈 9,000
+      </div>
+      <div class="sim-step">
+        <div class="step-label">턴 J&clubs;</div>
+        더블배럴 15,000 / 에쿼티 45% > 팟 오즈 28.5% &rarr; 콜
+      </div>
+      <div class="sim-step">
+        <div class="step-label">리버 2&diams; (플러시 미스)</div>
+        올인 50,000 / 이기는 콤보 6 &divide; 전체 25 = 24%<br>
+        24% < 33% &rarr; <strong>수학적 기본값: 폴드</strong><br>
+        단, 어그레시브 타입이면 블러프캐치 검토
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 4. ICM 버블</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>버블 / 5명 남음 4명 입상 / BTN 80BB / A&spades;J&hearts;</p>
+      <div class="sim-step">
+        <div class="step-label">칩 EV</div>
+        AJo vs BB 3벳 레인지 에쿼티 30% / 팟 오즈 31.7% &rarr; 손익분기
+      </div>
+      <div class="sim-step">
+        <div class="step-label">ICM 분석</div>
+        콜해서 지면: 0 (버블 아웃)<br>
+        폴드: 70,500 유지 (입상 가능)
+      </div>
+      <div class="sim-result">
+        ICM으로 AJo <strong>폴드</strong> / AK였다면 4벳 올인 고려
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 5. 셋 마이닝</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>150BB 딥 / CO / 7&clubs;7&diams; / SPR 19</p>
+      <div class="sim-step">
+        <div class="step-label">플랍 7&spades; K&diams; 4&clubs;</div>
+        세트 히트! UTG C-bet 1,100 &rarr; 슬로우플레이 (체크콜)
+      </div>
+      <div class="sim-step">
+        <div class="step-label">턴 A&hearts;</div>
+        AK 투페어 강해짐 / UTG 베팅 2,500 &rarr; 레이즈 7,500<br>
+        이기는 24 >> 지는 6
+      </div>
+      <div class="sim-step">
+        <div class="step-label">리버 Q&spades;</div>
+        이기는 12 > 지는 9 &rarr; 벨류 올인 22,000
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 6. MDF 블러프캐치</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>헤즈업 / 팟 3,000 / 리버 K 9 5 2 7 / J&spades;T&spades;</p>
+      <div class="sim-step">
+        <div class="step-label">MDF 계산</div>
+        상대 1,500 (1/2팟) &rarr; MDF = 67%<br>
+        페어+: 50% + 블러프캐처: 17% = 67% 충족
+      </div>
+      <div class="sim-result">
+        JT는 블러프캐처로 <strong>콜</strong> &rarr; MDF 충족 필수
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 7. 스퀴즈 플레이</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>SB / A&diams;5&diams; / CO 오픈 450, BTN 콜</p>
+      <div class="sim-step">
+        <div class="step-label">스퀴즈</div>
+        사이즈 2,000 / 폴드 에쿼티 38.5% &rarr; 팟 1,100 획득
+      </div>
+      <div class="sim-result">
+        콜받아도 플러시 드로우 에쿼티 &rarr; <strong>수익적</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 8. 오버벳 폴라라이즈</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>BTN vs BB / 팟 3,000 / 리버 / T&spades;9&spades; (플러시)</p>
+      <div class="sim-step">
+        <div class="step-label">너츠 어드밴티지</div>
+        BTN이 스페이드 조합 더 많이 보유 &rarr; 오버벳 유효
+      </div>
+      <div class="sim-result">
+        오버벳 4,500 (1.5배) + 블러프 28% 섞기 &rarr; <strong>균형 유지</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 9. 멀티웨이 팟 조정</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>3웨이 / J&spades;8&diams;4&clubs; / 팟 2,000 / K&spades;Q&spades;</p>
+      <div class="sim-step">
+        <div class="step-label">블러프 EV 비교</div>
+        헤즈업 폴드 확률: 33% &rarr; 3웨이: 0.33&times;0.33 = 11%<br>
+        EV = 0.11&times;2000 - 0.89&times;1000 = <strong>-670</strong>
+      </div>
+      <div class="sim-result">
+        멀티웨이에서 블러프는 <strong>의미 없음</strong> &rarr; 체크
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <div class="sim-header" onclick="toggleSim(this)">
+      <h4>&#127919; SIM 10. 패턴 익스플로잇 + 멘탈</h4>
+      <span class="arrow">&#9660;</span>
+    </div>
+    <div class="sim-body">
+      <p>관찰: 상대 블러프 = 오버벳, 벨류 = 1/2팟</p>
+      <p>리버 / 팟 3,000 / K&hearts;J&spades; / 상대 오버벳 6,000</p>
+      <div class="sim-step">
+        <div class="step-label">GTO 기준</div>
+        팟 오즈 40% / 탑페어 에쿼티 경계선 &rarr; 콜/폴드 혼합
+      </div>
+      <div class="sim-step">
+        <div class="step-label">익스플로잇</div>
+        오버벳 = 블러프 패턴 5핸드+ 확인 &rarr; <strong>블러프캐치 콜</strong>
+      </div>
+      <div class="sim-step">
+        <div class="step-label">멘탈 관리</div>
+        상대가 너츠였어도: "충분한 샘플 기반 익스플로잇이었다"<br>
+        결과 편향 X &rarr; 장기적으로 패턴이 맞다면 반드시 수익
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHEAT SHEET -->
+<section id="sec-cheat">
+  <h2>치트시트 (빠른 참조)</h2>
+
+  <h3>핵심 공식</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>공식</th><th>내용</th></tr>
+    <tr><td>팟 오즈</td><td>콜 금액 &divide; (콜 후 팟)</td></tr>
+    <tr><td>MDF</td><td>1 - (베팅 &divide; 베팅 후 팟)</td></tr>
+    <tr><td>SPR</td><td>스택 &divide; 팟</td></tr>
+    <tr><td>룰 오브 4&2</td><td>아웃&times;4(플랍), 아웃&times;2(턴)</td></tr>
+    <tr><td>세미블러프 EV</td><td>(폴드%&times;팟)+(콜%&times;에쿼티&times;최종팟)-(콜%&times;미스%&times;투자)</td></tr>
+    <tr><td>벨류:블러프(팟벳)</td><td>2:1</td></tr>
+    <tr><td>벨류:블러프(오버벳2x)</td><td>1:1</td></tr>
+  </table></div>
+
+  <h3>필요 최소 에쿼티</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>상대 벳</th><th>필요 에쿼티</th><th>MDF</th></tr>
+    <tr><td>1/4 팟</td><td>17%</td><td>80%</td></tr>
+    <tr><td>1/3 팟</td><td>20%</td><td>75%</td></tr>
+    <tr><td>1/2 팟</td><td>25%</td><td>67%</td></tr>
+    <tr><td>2/3 팟</td><td>29%</td><td>60%</td></tr>
+    <tr><td>팟</td><td>33%</td><td>50%</td></tr>
+    <tr><td>1.5x 오버벳</td><td>38%</td><td>40%</td></tr>
+    <tr><td>2x 오버벳</td><td>40%</td><td>33%</td></tr>
+  </table></div>
+
+  <h3>콤보 수 암기</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>핸드 타입</th><th>콤보</th><th>보드 블로커 1장</th></tr>
+    <tr><td>포켓페어</td><td>6</td><td>3</td></tr>
+    <tr><td>오프수트</td><td>12</td><td>9</td></tr>
+    <tr><td>수티드</td><td>4</td><td>3</td></tr>
+  </table></div>
+
+  <h3>포지션별 오픈 레인지</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>포지션</th><th>레인지 %</th></tr>
+    <tr><td>UTG</td><td>13~15%</td></tr>
+    <tr><td>MP</td><td>15~18%</td></tr>
+    <tr><td>HJ</td><td>18~20%</td></tr>
+    <tr><td>CO</td><td>25~27%</td></tr>
+    <tr><td>BTN</td><td>40~45%</td></tr>
+    <tr><td>SB</td><td>45~50%</td></tr>
+  </table></div>
+
+  <h3>드로우 아웃 수</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>드로우</th><th>아웃</th><th>플랍(%)</th><th>턴(%)</th></tr>
+    <tr><td>플러시 드로우</td><td>9</td><td>36%</td><td>18%</td></tr>
+    <tr><td>오픈엔드</td><td>8</td><td>32%</td><td>16%</td></tr>
+    <tr><td>거트샷</td><td>4</td><td>16%</td><td>8%</td></tr>
+    <tr><td>플러시+오픈엔드</td><td>15</td><td>54%</td><td>30%</td></tr>
+  </table></div>
+
+  <h3>실수하기 쉬운 11가지 함정</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>항목</th><th>잘못된 것</th><th>올바른 것</th></tr>
+    <tr><td>레인지</td><td>특정 패 단정</td><td>집합으로 추적</td></tr>
+    <tr><td>팟 오즈</td><td>에쿼티만 봄</td><td>임플라이드 추가</td></tr>
+    <tr><td>베팅 사이즈</td><td>벨류 크게/블러프 작게</td><td>같은 사이즈</td></tr>
+    <tr><td>4벳 블러프</td><td>JJ,TT로 블러프</td><td>A5s~A2s</td></tr>
+    <tr><td>OOP 콜</td><td>넓게 콜</td><td>콜 레인지 좁게</td></tr>
+    <tr><td>멀티웨이</td><td>헤즈업처럼 블러프</td><td>거의 체크</td></tr>
+    <tr><td>MDF</td><td>편하게 폴드</td><td>MDF 계산 후 디펜드</td></tr>
+    <tr><td>오버벳</td><td>벨류만 오버벳</td><td>블러프 1:1 유지</td></tr>
+    <tr><td>ICM</td><td>칩 EV만 봄</td><td>버블/FT에서 ICM</td></tr>
+    <tr><td>결과 편향</td><td>이겼으면 맞다</td><td>EV 기준 평가</td></tr>
+    <tr><td>틸트</td><td>무모한 플레이</td><td>각 핸드 독립적</td></tr>
+  </table></div>
+</section>
+
+<!-- QUIZ -->
+<section id="sec-quiz">
+  <h2>전략 숙지도 테스트</h2>
+  <p>30문항의 퀴즈로 홀덤 전략 이해도를 테스트합니다.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchQuizTab('all')">전체 30문항</button>
+    <button class="tab-btn" onclick="switchQuizTab('basic')">기본 (1~5)</button>
+    <button class="tab-btn" onclick="switchQuizTab('adv')">고급 (6~10)</button>
+    <button class="tab-btn" onclick="switchQuizTab('pro')">전문 (11~17)</button>
+  </div>
+
+  <div class="quiz-container" id="quizBox"></div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="sec-calc">
+  <h2>홀덤 계산기</h2>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchCalcTab('potodds')">팟 오즈</button>
+    <button class="tab-btn" onclick="switchCalcTab('equity')">에쿼티</button>
+    <button class="tab-btn" onclick="switchCalcTab('mdf')">MDF</button>
+    <button class="tab-btn" onclick="switchCalcTab('ev')">EV 계산</button>
+    <button class="tab-btn" onclick="switchCalcTab('spr')">SPR</button>
+  </div>
+
+  <div class="tab-content active" id="calc-potodds">
+    <div class="calc-box">
+      <h3>팟 오즈 계산기</h3>
+      <label>현재 팟 사이즈</label>
+      <input type="number" id="po-pot" placeholder="예: 1000">
+      <label>상대 베팅 금액</label>
+      <input type="number" id="po-bet" placeholder="예: 500">
+      <button class="calc-btn" onclick="calcPotOdds()">계산</button>
+      <div class="calc-result" id="po-result"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-equity">
+    <div class="calc-box">
+      <h3>드로우 에쿼티 (룰 오브 4&2)</h3>
+      <label>아웃 수</label>
+      <input type="number" id="eq-outs" placeholder="예: 9 (플러시 드로우)">
+      <label>남은 카드 (2=플랍, 1=턴)</label>
+      <input type="number" id="eq-cards" placeholder="2 또는 1" value="2">
+      <button class="calc-btn" onclick="calcEquity()">계산</button>
+      <div class="calc-result" id="eq-result"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-mdf">
+    <div class="calc-box">
+      <h3>MDF (최소 방어 빈도)</h3>
+      <label>현재 팟 사이즈</label>
+      <input type="number" id="mdf-pot" placeholder="예: 2000">
+      <label>상대 베팅 금액</label>
+      <input type="number" id="mdf-bet" placeholder="예: 1000">
+      <button class="calc-btn" onclick="calcMDF()">계산</button>
+      <div class="calc-result" id="mdf-result"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-ev">
+    <div class="calc-box">
+      <h3>세미블러프 EV 계산</h3>
+      <label>현재 팟 사이즈</label>
+      <input type="number" id="ev-pot" placeholder="예: 2000">
+      <label>내 베팅/레이즈 금액</label>
+      <input type="number" id="ev-bet" placeholder="예: 1500">
+      <label>상대 폴드 확률 (%)</label>
+      <input type="number" id="ev-fold" placeholder="예: 40">
+      <label>내 에쿼티 (%, 콜받았을 때)</label>
+      <input type="number" id="ev-eq" placeholder="예: 35">
+      <button class="calc-btn" onclick="calcEV()">계산</button>
+      <div class="calc-result" id="ev-result"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-spr">
+    <div class="calc-box">
+      <h3>SPR (스택 대 팟 비율)</h3>
+      <label>내 스택 (콜 후)</label>
+      <input type="number" id="spr-stack" placeholder="예: 10000">
+      <label>팟 사이즈 (콜 후)</label>
+      <input type="number" id="spr-pot" placeholder="예: 2000">
+      <button class="calc-btn" onclick="calcSPR()">계산</button>
+      <div class="calc-result" id="spr-result"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// NAV
+function toggleSidebar() {
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+function goTo(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav a').forEach(a => a.classList.remove('active'));
+  const sideLink = document.querySelector('.sidebar a[onclick*="' + id + '"]');
+  if (sideLink) sideLink.classList.add('active');
+  const bnav = document.getElementById('bnav-' + id);
+  if (bnav) bnav.classList.add('active');
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+// SIMULATION TOGGLE
+function toggleSim(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// CALCULATOR TABS
+function switchCalcTab(tab) {
+  document.querySelectorAll('#sec-calc .tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#sec-calc .tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('calc-' + tab).classList.add('active');
+}
+
+function calcPotOdds() {
+  const pot = +document.getElementById('po-pot').value;
+  const bet = +document.getElementById('po-bet').value;
+  if (!pot || !bet) return;
+  const totalPot = pot + bet + bet;
+  const odds = (bet / totalPot * 100).toFixed(1);
+  const betRatio = (bet / pot * 100).toFixed(0);
+  const r = document.getElementById('po-result');
+  r.classList.add('show');
+  r.innerHTML = `<strong>팟 오즈: ${odds}%</strong><br>
+    콜 후 팟: ${totalPot.toLocaleString()}<br>
+    베팅 비율: 팟의 ${betRatio}%<br>
+    <span style="color:var(--gold)">내 에쿼티가 ${odds}% 이상이면 콜이 수익</span>`;
+}
+
+function calcEquity() {
+  const outs = +document.getElementById('eq-outs').value;
+  const cards = +document.getElementById('eq-cards').value;
+  if (!outs) return;
+  const mult = cards === 2 ? 4 : 2;
+  const eq = Math.min(outs * mult, 100);
+  const r = document.getElementById('eq-result');
+  r.classList.add('show');
+  r.innerHTML = `<strong>에쿼티: ~${eq}%</strong><br>
+    아웃 ${outs}개 &times; ${mult} = ${eq}%<br>
+    <span style="color:var(--text2)">(${cards === 2 ? '플랍 &rarr; 리버' : '턴 &rarr; 리버'} 기준)</span>`;
+}
+
+function calcMDF() {
+  const pot = +document.getElementById('mdf-pot').value;
+  const bet = +document.getElementById('mdf-bet').value;
+  if (!pot || !bet) return;
+  const totalPot = pot + bet;
+  const mdf = ((1 - bet / totalPot) * 100).toFixed(1);
+  const r = document.getElementById('mdf-result');
+  r.classList.add('show');
+  r.innerHTML = `<strong>MDF: ${mdf}%</strong><br>
+    내 레인지의 ${mdf}% 이상을 디펜드해야 함<br>
+    <span style="color:var(--gold)">${mdf}% 미만으로 폴드하면 상대 블러프가 자동 수익</span>`;
+}
+
+function calcEV() {
+  const pot = +document.getElementById('ev-pot').value;
+  const bet = +document.getElementById('ev-bet').value;
+  const foldP = +document.getElementById('ev-fold').value / 100;
+  const eq = +document.getElementById('ev-eq').value / 100;
+  if (!pot || !bet) return;
+  const callP = 1 - foldP;
+  const finalPot = pot + bet * 2;
+  const ev = foldP * pot + callP * eq * finalPot - callP * (1 - eq) * bet;
+  const r = document.getElementById('ev-result');
+  r.classList.add('show');
+  const evColor = ev >= 0 ? 'var(--green)' : 'var(--red)';
+  r.innerHTML = `<strong style="color:${evColor}">EV = ${ev >= 0 ? '+' : ''}${ev.toFixed(0)}</strong><br>
+    폴드 수익: ${(foldP * pot).toFixed(0)} / 콜 수익: ${(callP * eq * finalPot).toFixed(0)} / 콜 손실: -${(callP * (1 - eq) * bet).toFixed(0)}<br>
+    <span style="color:${evColor}">${ev >= 0 ? '수익적! 베팅/레이즈 추천' : '손실! 다른 옵션 검토'}</span>`;
+}
+
+function calcSPR() {
+  const stack = +document.getElementById('spr-stack').value;
+  const pot = +document.getElementById('spr-pot').value;
+  if (!stack || !pot) return;
+  const spr = (stack / pot).toFixed(1);
+  let advice = '';
+  if (spr <= 1) advice = 'SPR 1 이하: 탑페어 굿킥 이상으로 올인';
+  else if (spr <= 3) advice = 'SPR 1~3: 투페어 이상으로 올인';
+  else if (spr <= 6) advice = 'SPR 3~6: 셋 이상, 강한 드로우';
+  else if (spr <= 10) advice = 'SPR 6~10: 스트레이트/플러시 이상';
+  else advice = 'SPR 10+: 너츠급만 올인, 드로우는 임플라이드';
+  const r = document.getElementById('spr-result');
+  r.classList.add('show');
+  r.innerHTML = `<strong>SPR: ${spr}</strong><br><span style="color:var(--gold)">${advice}</span>`;
+}
+
+// QUIZ DATA
+const allQuiz = [
+  // Basic (PART 1-5)
+  {q:"SPR(스택 대 팟 비율) 공식은?", o:["스택 &divide; 팟","팟 &divide; 스택","스택 &times; 팟","(스택+팟) &divide; 2"], a:0, e:"SPR = 콜 후 내 스택 &divide; 콜 후 팟 사이즈. SPR이 낮을수록 강한 핸드로만 플레이해야 합니다.", cat:"basic"},
+  {q:"레인지 추적에서 가장 중요한 원칙은?", o:["특정 패를 맞추는 것","핸드를 집합(레인지)으로 추적","상대 표정 읽기","항상 최강 핸드만 가정"], a:1, e:"특정 패를 단정하는 순간 리딩 오류가 생깁니다. 항상 레인지(집합)로 추적해야 합니다.", cat:"basic"},
+  {q:"포켓페어(예: AA)의 기본 콤보 수는?", o:["4가지","6가지","12가지","16가지"], a:1, e:"4장의 카드에서 2장을 뽑는 조합: 4&times;3&divide;2 = 6가지", cat:"basic"},
+  {q:"오프수트 핸드(예: AKo)의 기본 콤보 수는?", o:["4가지","6가지","12가지","16가지"], a:2, e:"4&times;3 = 12가지 (각 수트끼리 다른 수트와 조합)", cat:"basic"},
+  {q:"팟 오즈 공식은?", o:["콜 금액 &divide; 현재 팟","콜 금액 &divide; 콜 후 팟","베팅 &divide; 팟","팟 &divide; 콜 금액"], a:1, e:"팟 오즈 = 콜해야 하는 금액 &divide; (콜 후 총 팟 사이즈)", cat:"basic"},
+  {q:"상대가 팟벳(100%)을 했을 때 필요 최소 에쿼티는?", o:["25%","29%","33%","40%"], a:2, e:"팟벳 시 콜 금액 / (팟 + 벳 + 콜) = P/(P+P+P) = 1/3 = 33%", cat:"basic"},
+  {q:"룰 오브 4&2에서, 플랍에서 9아웃 플러시 드로우의 에쿼티는?", o:["~18%","~27%","~36%","~45%"], a:2, e:"플랍에서 리버까지 카드 2장 남음: 9 &times; 4 = ~36%", cat:"basic"},
+  {q:"임플라이드 오즈가 좋은 상황은?", o:["상대 스택이 얕고 보드가 뻔할 때","상대 스택이 깊고 드로우가 숨겨져 있을 때","항상 좋다","드로우가 없을 때"], a:1, e:"상대 스택이 깊을수록 맞았을 때 더 많이 받을 수 있고, 드로우가 숨겨져 있을수록 상대가 페이오프해줍니다.", cat:"basic"},
+  {q:"벨류벳과 블러프는 어떤 사이즈로 해야 하나?", o:["벨류는 크게, 블러프는 작게","벨류는 작게, 블러프는 크게","같은 사이즈로","상황에 따라 다르게"], a:2, e:"같은 사이즈로 해야 사이즈로 패턴이 노출되지 않습니다.", cat:"basic"},
+  {q:"BTN의 오픈 레인지는 약 몇 %인가?", o:["13~15%","25~27%","40~45%","60~70%"], a:2, e:"BTN은 가장 넓은 오픈 레인지를 가지며 약 40~45%입니다.", cat:"basic"},
+  // Advanced (PART 6-10)
+  {q:"4벳 블러프에 가장 적합한 핸드는?", o:["JJ, TT","A5s, A4s","KQo","72o"], a:1, e:"A 블로커가 있는 수티드 핸드(A5s~A2s)가 최적입니다. 상대 AA/AK 콤보를 줄이고, 5벳 콜 시 플러시 에쿼티가 있습니다.", cat:"adv"},
+  {q:"JJ, TT를 4벳 블러프로 쓰면 안 되는 이유는?", o:["너무 강해서","상대가 5벳 올인 시 에쿼티가 있어서 버리기 아까움","블로커가 없어서","콤보가 너무 많아서"], a:1, e:"JJ, TT는 4벳 콜이 맞습니다. 5벳에 폴드하기엔 에쿼티가 아깝고, 콜하면 AA/KK에 도미네이트 당할 위험이 있습니다.", cat:"adv"},
+  {q:"MDF(최소 방어 빈도) 공식은?", o:["베팅 &divide; 팟","1 - (베팅 &divide; 베팅 후 팟)","팟 &divide; 베팅","1 - (팟 &divide; 베팅)"], a:1, e:"MDF = 1 - (베팅 사이즈 &divide; 베팅 후 팟). 이 비율 이상으로 디펜드해야 상대 블러프를 수익 없게 만듭니다.", cat:"adv"},
+  {q:"상대가 1/2팟 베팅했을 때 MDF는?", o:["50%","60%","67%","75%"], a:2, e:"MDF = 1 - (0.5P &divide; 1.5P) = 1 - 1/3 = 67%", cat:"adv"},
+  {q:"GTO 전략은 언제 사용해야 하나?", o:["항상","약한 상대에게만","강한 상대 또는 모르는 상대에게","절대 사용하지 않음"], a:2, e:"GTO는 착취당하지 않는 균형 전략으로, 강한 상대나 처음 보는 상대에게 적합합니다.", cat:"adv"},
+  {q:"상대가 오버폴드하는 타입이면?", o:["벨류벳만 한다","블러프 빈도를 높인다","체크만 한다","폴드한다"], a:1, e:"상대가 너무 많이 폴드하면 블러프 빈도를 높여서 익스플로잇합니다.", cat:"adv"},
+  {q:"폴라라이즈 레인지가 적합한 보드는?", o:["J T 9 (웻 보드)","K 7 2 레인보우 (드라이 보드)","연결된 카드가 많은 보드","어떤 보드든 동일"], a:1, e:"드라이 보드에서는 너츠 or 블러프로 크게 베팅하는 폴라라이즈가 효과적입니다.", cat:"adv"},
+  {q:"머지드 레인지를 사용해야 하는 상황은?", o:["레인지 어드밴티지가 클 때","상대 레인지가 약할 때","항상","드라이 보드에서"], a:1, e:"상대 레인지가 약하거나 웻 보드에서는 중간 강도 핸드도 포함하여 작은 사이즈로 베팅합니다.", cat:"adv"},
+  {q:"팟벳 사이즈에서 벨류:블러프 비율은?", o:["5:1","3:1","2:1","1:1"], a:2, e:"팟벳에서 상대 필요 에쿼티가 33%이므로 벨류:블러프 = 2:1", cat:"adv"},
+  {q:"2배 오버벳에서 벨류:블러프 비율은?", o:["3:1","2:1","1.5:1","1:1"], a:3, e:"오버벳이 클수록 블러프 비율이 높아지며, 2배 오버벳에서는 거의 1:1에 가까워집니다.", cat:"adv"},
+  // Pro (PART 11-17)
+  {q:"스퀴즈의 사이즈는 콜러 1명일 때?", o:["오픈의 2~3배","오픈의 3~4배","오픈의 4~5배","오픈의 6배 이상"], a:2, e:"콜러 1명: 오픈의 4~5배 (일반 3벳보다 1.5배 크게)", cat:"pro"},
+  {q:"동크벳이 유효한 경우가 아닌 것은?", o:["보드가 OOP 레인지에 유리할 때","C-bet을 차단하고 싶을 때","항상 GTO에 맞을 때","드로우나 강한 핸드로 팟 빌딩"], a:2, e:"동크벳은 GTO 관점에서는 레인지 정보를 노출하므로 제한적이며, 주로 익스플로잇 목적입니다.", cat:"pro"},
+  {q:"프로브벳은 어떤 상황에서 하는가?", o:["어그레서가 플랍에 C-bet 한 후","어그레서가 플랍을 체크한 후 턴에","리버에서만","프리플랍에서"], a:1, e:"어그레서가 플랍을 체크하면 레인지가 약해지므로, OOP가 턴에 베팅하여 약한 레인지를 공략합니다.", cat:"pro"},
+  {q:"오버벳에서 1.5배 사이즈의 벨류:블러프 비율은?", o:["5:1","2.5:1","2:1","1:1"], a:1, e:"1.5배 오버벳에서는 약 2.5:1 비율을 유지해야 균형이 잡힙니다.", cat:"pro"},
+  {q:"체크레이즈를 너무 많이 하면?", o:["무조건 수익","레인지 노출로 상대가 블러프 안 함","상대가 더 많이 베팅함","아무 영향 없음"], a:1, e:"체크레이즈가 너무 많으면 레인지 정보가 노출되어 강한 상대가 조절합니다.", cat:"pro"},
+  {q:"멀티웨이(3웨이)에서 블러프 성공 확률은 헤즈업 대비?", o:["같다","약간 낮다","대폭 감소 (33%&rarr;11%)","약간 높다"], a:2, e:"3웨이에서 둘 다 폴드: 0.33&times;0.33 = 약 11%로 헤즈업 33%에서 급감합니다.", cat:"pro"},
+  {q:"멀티웨이에서 벨류벳 기준 핸드는?", o:["탑페어 이상","투페어 이상","미들페어 이상","어떤 페어든"], a:1, e:"3웨이에서는 탑페어가 아닌 투페어 이상을 기준으로 벨류벳합니다. 4웨이+에서는 세트 이상.", cat:"pro"},
+  {q:"틸트(Tilt)의 올바른 대처법은?", o:["더 공격적으로 플레이","다음 핸드에서 되찾기","각 핸드를 독립된 결정으로, 틸트 시 휴식","감정대로 올인"], a:2, e:"이전 핸드 결과가 현재 판단에 영향주지 않도록 하고, 틸트 조짐 시 자리를 비우세요.", cat:"pro"},
+  {q:"결과 편향(Resulting)이란?", o:["결과를 기준으로 판단의 옳고 그름을 평가하는 오류","항상 올인하는 것","블러프만 하는 것","포지션을 무시하는 것"], a:0, e:"좋은 결과가 나왔다고 판단이 맞은 게 아닙니다. EV 기준으로 판단해야 합니다.", cat:"pro"},
+  {q:"ICM 버블에서 칩 EV가 손익분기인 AJo는?", o:["무조건 콜","4벳 올인","ICM 압박으로 폴드","상황과 무관하게 레이즈"], a:2, e:"버블에서 탈락 시 상금 0이므로, 칩 EV가 손익분기여도 ICM으로 폴드가 정답입니다.", cat:"pro"},
+];
+
+let quizState = { questions: [], idx: 0, score: 0, total: 0, answered: false };
+
+function switchQuizTab(cat) {
+  document.querySelectorAll('#sec-quiz .tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  let qs;
+  if (cat === 'all') qs = [...allQuiz];
+  else qs = allQuiz.filter(q => q.cat === cat);
+  startQuiz(qs);
+}
+
+function startQuiz(questions) {
+  quizState = { questions: shuffle([...questions]), idx: 0, score: 0, total: questions.length, answered: false };
+  renderQuiz();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizBox');
+  const s = quizState;
+  if (s.idx >= s.total) {
+    const pct = Math.round(s.score / s.total * 100);
+    let grade = '', color = '';
+    if (pct >= 90) { grade = 'Master! 프로 수준'; color = 'var(--gold)'; }
+    else if (pct >= 70) { grade = 'Advanced! 고급 수준'; color = 'var(--green)'; }
+    else if (pct >= 50) { grade = 'Intermediate. 복습 필요'; color = 'var(--accent)'; }
+    else { grade = 'Beginner. 매뉴얼 재학습 권장'; color = 'var(--red)'; }
+    box.innerHTML = `<div class="quiz-result">
+      <div class="score">${s.score} / ${s.total}</div>
+      <div class="grade" style="color:${color}">${grade}</div>
+      <div style="font-size:18px;margin-bottom:8px;">${pct}%</div>
+      <button class="restart-btn" onclick="startQuiz(allQuiz)">다시 도전</button>
+    </div>`;
+    return;
+  }
+  const q = s.questions[s.idx];
+  const pct = Math.round(s.idx / s.total * 100);
+  let optHtml = q.o.map((opt, i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})" data-idx="${i}">${opt}</button>`
+  ).join('');
+  box.innerHTML = `
+    <div class="quiz-progress">
+      <span>${s.idx + 1} / ${s.total}</span>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+      <span>${s.score}점</span>
+    </div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">${optHtml}</div>
+    <div class="quiz-explain" id="quizExplain">${q.e}</div>
+    <button class="quiz-next" id="quizNext" onclick="nextQuiz()">다음 문제 &rarr;</button>
+  `;
+  s.answered = false;
+}
+
+function answerQuiz(idx) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.idx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === q.a) o.classList.add('correct');
+    if (i === idx && idx !== q.a) o.classList.add('wrong');
+  });
+  if (idx === q.a) quizState.score++;
+  document.getElementById('quizExplain').classList.add('show');
+  document.getElementById('quizNext').classList.add('show');
+}
+
+function nextQuiz() {
+  quizState.idx++;
+  renderQuiz();
+}
+
+// Init quiz
+startQuiz(allQuiz);
+</script>
+
+</body>
+</html>
